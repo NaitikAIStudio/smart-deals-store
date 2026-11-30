@@ -207,26 +207,64 @@ function showCheckout(){
  if(!cart.length){alert("Please add products first.");return;}
  document.getElementById("checkout").style.display="block";
 }
-document.getElementById("orderForm").addEventListener("submit",async function(e){
- e.preventDefault();
- const form=this;
- const btn=document.getElementById("submitBtn");
- const error=document.getElementById("error");
- const total=cart.reduce((s,i)=>s+products.find(p=>p.id===i.id).price*i.qty,0);
- const summary=cart.map(i=>{
-  const p=products.find(x=>x.id===i.id);
-  return `${p.name} | Quantity: ${i.qty} | Price: ₹${p.price} | Subtotal: ₹${p.price*i.qty}`;
- }).join("\n");
- document.getElementById("orderSummary").value=summary;
- document.getElementById("emailTotal").value="₹"+total;
- btn.disabled=true;btn.textContent="Sending...";
- error.textContent="";
- try{
-  const response=await fetch("https://formspree.io/f/xeagbzqn",{
-   method:"POST",
-   body:new FormData(form),
-   headers:{Accept:"application/json"}
-  });
+
+document.getElementById("orderForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const form = this;
+  const btn = document.getElementById("submitBtn");
+  const error = document.getElementById("error");
+
+  const total = cart.reduce((sum, item) => {
+    const product = products.find(p => p.id === item.id);
+    return sum + (product ? product.price * item.qty : 0);
+  }, 0);
+
+  const summary = cart.map(item => {
+    const product = products.find(p => p.id === item.id);
+    return `${product.name} | Quantity: ${item.qty} | Price: ₹${product.price} | Subtotal: ₹${product.price * item.qty}`;
+  }).join("\n");
+
+  document.getElementById("orderSummary").value = summary;
+  document.getElementById("emailTotal").value = "₹" + total;
+
+  btn.disabled = true;
+  btn.textContent = "Sending...";
+  error.textContent = "";
+
+  try {
+    const response = await fetch("https://formspree.io/f/xeagbzqn", {
+      method: "POST",
+      body: new FormData(form),
+      headers: {
+        Accept: "application/json"
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      const details = result.errors
+        ? result.errors.map(item => item.message).join(", ")
+        : (result.error || "Formspree rejected the submission.");
+
+      throw new Error(details);
+    }
+
+    cart = [];
+    saveCart();
+    form.style.display = "none";
+    document.getElementById("success").style.display = "block";
+    renderCart();
+
+  } catch (err) {
+    error.textContent = "Order failed: " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Submit Order";
+  }
+});
+
   if(!response.ok)throw new Error("Email submission failed. Check your Formspree setup.");
   cart=[];
   saveCart();
