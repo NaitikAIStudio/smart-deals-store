@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Deals Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f8f5ed;color:#25251f}
+header{padding:22px 6%;background:#fff;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px #0000000c}
+.logo{font-size:23px;font-weight:800;color:#243c32}
+.logo span{color:#6b9b64}
+header button,.btn{border:0;background:#243c32;color:white;padding:12px 20px;border-radius:25px;cursor:pointer;font-weight:bold}
+.hero{padding:65px 7%;background:#e9eadc;display:flex;align-items:center;justify-content:space-between;gap:25px;flex-wrap:wrap}
+.hero h1{font-size:clamp(35px,6vw,60px);max-width:550px;line-height:1.1;margin:15px 0}
+.hero p{color:#666;margin-bottom:25px;line-height:1.6}
+.tag{color:#65845c;font-weight:bold;letter-spacing:2px;font-size:12px}
+section{padding:45px 6%}
+.section-title{text-align:center;margin-bottom:30px}
+.section-title h2{font-size:30px;margin-bottom:8px}
+.section-title p{color:#777}
+.filters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.filters button{padding:9px 17px;border:1px solid #ddd;background:white;border-radius:22px;cursor:pointer}
+.filters button.active{background:#243c32;color:white}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px}
+.card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 5px 20px #00000009;transition:.25s}
+.card:hover{transform:translateY(-5px)}
+.card img{width:100%;height:210px;object-fit:cover;background:#eee}
+.info{padding:17px}
+.info small{color:#79936e}
+.info h3{margin:9px 0}
+.price{font-size:21px;font-weight:bold;color:#243c32;margin:12px 0}
+.info button{width:100%;padding:12px;border:0;background:#243c32;color:white;border-radius:9px;cursor:pointer}
+.about{background:#e9eadc;text-align:center;line-height:1.8}
+footer{text-align:center;background:#243c32;color:white;padding:25px}
+.float{position:fixed;bottom:22px;right:20px;z-index:15;background:#20b95a;color:white;text-decoration:none;padding:14px 18px;border-radius:30px;font-weight:bold;box-shadow:0 5px 15px #0003}
+.cart-panel{display:none;position:fixed;inset:0;background:#0008;z-index:30;justify-content:center;align-items:center;padding:15px}
+.cart-box{background:white;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px;padding:23px}
+.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.close{border:0;background:#eee;border-radius:50%;padding:9px;cursor:pointer}
+.cart-item{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #eee}
+.qty{display:flex;gap:10px;align-items:center;margin-top:8px}
+.qty button{padding:4px 10px;border:0;background:#e9eadc;border-radius:5px;cursor:pointer}
+.total{font-size:22px;font-weight:bold;text-align:right;margin:20px 0}
+.checkout{display:none;margin-top:20px}
+.checkout input,.checkout textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ddd;border-radius:8px;font:inherit}
+.checkout label{font-size:14px;font-weight:bold}
+.checkout button{width:100%;padding:14px;background:#243c32;color:white;border:0;border-radius:9px;cursor:pointer}
+.notice{padding:12px;background:#e9f5e9;color:#285c32;border-radius:8px;margin:12px 0;display:none}
+@media(max-width:600px){header{padding:17px 5%}.hero{padding:48px 6%}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card img{height:145px}.info{padding:12px}.info h3{font-size:15px}.price{font-size:18px}.info button{font-size:12px;padding:10px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Smart<span>Deals</span></div>
+ <button onclick="openCart()">🛒 Cart (<span id="count">0</span>)</button>
+</header>
+
+<div class="hero">
+ <div>
+  <div class="tag">WELCOME TO SMART DEALS</div>
+  <h1>Everything You Need, One Place.</h1>
+  <p>Discover great products at prices you'll love.</p>
+  <button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Now →</button>
+ </div>
+ <div style="font-size:85px">🛍️</div>
+</div>
+
+<section id="shop">
+ <div class="section-title">
+  <h2>Our Products</h2>
+  <p>Explore our latest collection</p>
+ </div>
+ <div class="filters" id="filters">
+  <button class="active" onclick="filterProducts('All',this)">All</button>
+  <button onclick="filterProducts('Beverages',this)">Beverages</button>
+  <button onclick="filterProducts('Snacks',this)">Snacks</button>
+  <button onclick="filterProducts('Digital',this)">Digital Products</button>
+ </div>
+ <div class="products" id="products"></div>
+</section>
+
+<section class="about">
+ <h2>About Smart Deals Store</h2>
+ <p>Everything You Need, One Place.</p>
+ <p>Visit us at Prem Nagar, Delhi, India.</p>
+ <p>Quality products at affordable prices.</p>
+</section>
+
+<footer>
+ <h3>Smart Deals Store</h3>
+ <p>© 2026 Smart Deals Store. Practice Project.</p>
+</footer>
+
+<a class="float" href="https://wa.me/919876543210" target="_blank">WhatsApp Chat</a>
+
+<div class="cart-panel" id="cartPanel" onclick="if(event.target===this)closeCart()">
+ <div class="cart-box">
+  <div class="cart-head">
+   <h2>Your Shopping Cart</h2>
+   <button class="close" onclick="closeCart()">✕</button>
+  </div>
+  <div id="cartItems"></div>
+  <div class="total">Total: ₹<span id="grandTotal">0</span></div>
+  <button class="btn" style="width:100%" onclick="showCheckout()">Place Order</button>
+  <div class="checkout" id="checkout">
+   <h3 style="margin:20px 0">Delivery Details</h3>
+   <form id="orderForm">
+    <label>Your Name *</label>
+    <input name="customer_name" required placeholder="Enter your name">
+    <label>Phone Number *</label>
+    <input name="phone" type="tel" required pattern="[0-9+ -]{8,16}" placeholder="Enter phone number">
+    <label>Delivery Address *</label>
+    <textarea name="address" required placeholder="Enter full address"></textarea>
+    <label>Special Instructions</label>
+    <textarea name="instructions" placeholder="Optional"></textarea>
+    <input type="hidden" name="order_summary" id="orderSummary">
+    <input type="hidden" name="grand_total" id="emailTotal">
+    <button type="submit" id="submitBtn">Submit Order</button>
+   </form>
+   <div class="notice" id="success">
+    Order placed! Smart Deals Store will contact you on WhatsApp to confirm.
+    <p><a href="https://wa.me/919876543210" target="_blank">Chat on WhatsApp</a></p>
+   </div>
+   <p id="error" style="color:red;margin-top:12px"></p>
+  </div>
+ </div>
+</div>
+
+<script>
+const products=[
+ {id:1,name:"Amrit Special Drink",price:40,category:"Beverages",image:"https://i.ibb.co/m5hsgMky/17960289932605027373376057954096.jpg",description:"Refreshing special drink."},
+ {id:2,name:"Chocolate Delight",price:50,category:"Snacks",image:"https://i.ibb.co/RpSL0Dnq/17960290375678149315486469966351.jpg",description:"Delicious chocolate treat."},
+ {id:3,name:"JARVIS V3.5 Digital Tool",price:499,category:"Digital",image:"https://i.ibb.co/KzzF3rVx/IMG-20260721-WA0000.jpg",description:"A digital technology showcase."}
+];
+
+let cart=JSON.parse(localStorage.getItem("smartDealsCart")||"[]");
+
+function saveCart(){
+ localStorage.setItem("smartDealsCart",JSON.stringify(cart));
+ updateCount();
+}
+function updateCount(){
+ document.getElementById("count").textContent=cart.reduce((s,i)=>s+i.qty,0);
+}
+function renderProducts(list=products){
+ document.getElementById("products").innerHTML=list.map(p=>`
+ <div class="card">
+  <img src="${p.image}" alt="${p.name}" loading="lazy">
+  <div class="info">
+   <small>${p.category}</small>
+   <h3>${p.name}</h3>
+   <p style="color:#777;font-size:13px">${p.description}</p>
+   <div class="price">₹${p.price}</div>
+   <button onclick="addToCart(${p.id})">Add to Cart +</button>
+  </div>
+ </div>`).join("");
+}
+function filterProducts(category,button){
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderProducts(category==="All"?products:products.filter(p=>p.category===category));
+}
+function addToCart(id){
+ let item=cart.find(i=>i.id===id);
+ if(item)item.qty++;
+ else cart.push({id,qty:1});
+ saveCart();
+}
+function openCart(){
+ document.getElementById("cartPanel").style.display="flex";
+ renderCart();
+}
+function closeCart(){
+ document.getElementById("cartPanel").style.display="none";
+}
+function renderCart(){
+ let html="";
+ cart.forEach(i=>{
+  let p=products.find(x=>x.id===i.id);
+  if(!p)return;
+  html+=`<div class="cart-item">
+   <div><b>${p.name}</b><p>₹${p.price} × ${i.qty} = ₹${p.price*i.qty}</p>
+   <div class="qty">
+   <button onclick="changeQty(${i.id},-1)">−</button>
+   ${i.qty}
+   <button onclick="changeQty(${i.id},1)">+</button>
+   <button onclick="removeItem(${i.id})">Remove</button>
+   </div></div></div>`;
+ });
+ document.getElementById("cartItems").innerHTML=html||"<p>Your cart is empty.</p>";
+ document.getElementById("grandTotal").textContent=cart.reduce((s,i)=>s+products.find(p=>p.id===i.id).price*i.qty,0);
+}
+function changeQty(id,amount){
+ let item=cart.find(i=>i.id===id);
+ if(item)item.qty+=amount;
+ cart=cart.filter(i=>i.qty>0);
+ saveCart();renderCart();
+}
+function removeItem(id){
+ cart=cart.filter(i=>i.id!==id);
+ saveCart();renderCart();
+}
+function showCheckout(){
+ if(!cart.length){alert("Please add products first.");return;}
+ document.getElementById("checkout").style.display="block";
+}
+document.getElementById("orderForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const form=this;
+ const btn=document.getElementById("submitBtn");
+ const error=document.getElementById("error");
+ const total=cart.reduce((s,i)=>s+products.find(p=>p.id===i.id).price*i.qty,0);
+ const summary=cart.map(i=>{
+  const p=products.find(x=>x.id===i.id);
+  return `${p.name} | Quantity: ${i.qty} | Price: ₹${p.price} | Subtotal: ₹${p.price*i.qty}`;
+ }).join("\n");
+ document.getElementById("orderSummary").value=summary;
+ document.getElementById("emailTotal").value="₹"+total;
+ btn.disabled=true;btn.textContent="Sending...";
+ error.textContent="";
+ try{
+  const response=await fetch("https://formspree.io/f/YOUR_FORM_ID",{
+   method:"POST",
+   body:new FormData(form),
+   headers:{Accept:"application/json"}
+  });
+  if(!response.ok)throw new Error("Email submission failed. Check your Formspree setup.");
+  cart=[];
+  saveCart();
+  form.style.display="none";
+  document.getElementById("success").style.display="block";
+  renderCart();
+ }catch(err){
+  error.textContent=err.message;
+ }finally{
+  btn.disabled=false;btn.textContent="Submit Order";
+ }
+});
+renderProducts();
+updateCount();
+</script>
+</body>
+</html>
